@@ -1,5 +1,23 @@
 # Access Review Diff
 
+Review role grants and removals from two identity exports. Status 1 indicates a change.
+
+## Use in CI or automation
+
+From the repository root, run the bundled example:
+
+```sh
+python3 tool.py examples/before.csv examples/after.csv
+```
+
+Expected result:
+
+```text
+{"added": [["lee", "editor"]], "removed": []}
+```
+
+## Usage details
+
 Compare two CSV exports of user and role assignments during a periodic access review. The JSON report lists newly granted and removed assignments in sorted order.
 
 ## Try it
