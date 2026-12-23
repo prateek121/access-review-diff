@@ -33,11 +33,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before")
     parser.add_argument("after")
+    parser.add_argument("--counts-only", action="store_true",
+                        help="print grant counts and suppress file names in input errors")
     args = parser.parse_args()
     try:
         result = run(args)
     except (OSError, ValueError, csv.Error) as error:
+        if args.counts_only:
+            parser.exit(2, "error: unreadable or invalid access export\n")
         parser.exit(2, f"error: {error}\n")
+    if args.counts_only:
+        result = {key: len(pairs) for key, pairs in result.items()}
     print(json.dumps(result, indent=2))
     return int(any(result.values()))
 

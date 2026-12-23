@@ -45,6 +45,27 @@ class CommandTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.result(2, value, self.header)
 
+    def test_count_only_changes_are_distinct_grants(self):
+        self.flags = ["--counts-only"]
+        old = self.header + "private,old-role\n"
+        new = self.header + "private,new-role\n" * 2 + "private,other-role\n"
+        self.assertEqual(self.result(1, old, new), {"added": 2, "removed": 1})
+        self.assertEqual(self.result(0, old, old), {"added": 0, "removed": 0})
+
+    def test_count_only_suppresses_error_details(self):
+        self.flags = ["--counts-only"]
+        result = self.invoke(self.header + "private,\n", self.header)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "error: unreadable or invalid access export\n")
+
+    def test_quarterly_review_contract(self):
+        examples = Path(__file__).parent / "examples"
+        before, after = [(examples / filename).read_text() for filename in ("before.csv", "after.csv")]
+        self.assertEqual(self.result(1, before, after), {"added": [["lee", "editor"]], "removed": []})
+        self.flags = ["--counts-only"]
+        self.assertEqual(self.result(1, before, after), {"added": 1, "removed": 0})
+
 
 if __name__ == "__main__":
     unittest.main()
